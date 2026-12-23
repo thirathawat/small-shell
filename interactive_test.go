@@ -67,8 +67,7 @@ func TestInteractiveSession(t *testing.T) {
 	} {
 		checkOutput(t, tt.line, enter(t, terminal, tt.line), tt.want)
 	}
-	terminal.Type(t, "false\r")
-	terminal.WaitFor(t, "$ ")
+	enter(t, terminal, "false")
 	terminal.Type(t, controlD)
 	if got := terminal.Wait(t); got != 1 {
 		t.Errorf("exit status = %d, want 1", got)

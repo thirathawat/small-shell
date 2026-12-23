@@ -77,6 +77,7 @@ func TestMatchesDash(t *testing.T) {
 		"unset OLDPWD; cd /usr; /usr/bin/env | grep -c '^OLDPWD=/'; /usr/bin/env | grep ^PWD=",
 		"touch abc 'x*'; A='\\a*' B='x\\*'; echo $A $B \"$A\"; printf '[%s]' $A",
 		"touch f; f/x; echo $?",
+		"echo > tool; tool 2>/dev/null; echo $?",
 		"mkdir dir; touch dir/x; A='d\\ir'; echo $A/* $A/x",
 		"mkdir bin; echo 'echo $0' > bin/tool; chmod +x bin/tool; PATH=bin:$PATH; tool",
 		"touch a b c -; echo [a-b-c] [a-b-] [-a] [!a-b-c]",
@@ -142,7 +143,6 @@ func TestMatchesDash(t *testing.T) {
 		"/; echo $?",
 		"echo echo hi > f; ./f; echo $?",
 		"echo 'echo \"$0 $1\"' > f; chmod +x f; ./f arg; echo $?",
-		"mkdir bin; echo echo found > bin/tool; PATH=bin:/bin:/usr/bin tool; echo $?",
 		"mkdir bin; echo echo found > bin/tool; chmod +x bin/tool; cd bin; ./tool; cd ..; bin/tool",
 		"sh -c 'kill -TERM $$'; echo $?",
 		"sleep 0.1 & echo $?",
@@ -192,7 +192,6 @@ func TestMatchesDash(t *testing.T) {
 		"cd /usr; echo $PWD $OLDPWD | grep -c '^/usr /'",
 		"mkdir bin; echo echo found > bin/tool; chmod +x bin/tool; PATH=$PWD/bin tool",
 		"mkdir bin; echo echo found > bin/tool; chmod +x bin/tool; PATH=bin:$PATH; tool; cd bin; tool || echo no",
-		"echo > tool; tool 2>/dev/null; echo $?; PATH=.:$PATH; tool 2>/dev/null; echo $?",
 
 		"echo ~ ~/a '~' a~ x=~",
 		"HOME='/a  b'; printf '[%s]' ~ ~/c",
@@ -247,6 +246,15 @@ func TestExport(t *testing.T) {
 	list := "export A='x y'\nexport B='it'\\''s'\nexport C\n"
 	if want := (result{stdout: list + list}); got != want {
 		t.Errorf("export = %+v, want %+v", got, want)
+	}
+}
+
+// Shells disagree on this status: bash and older versions of dash return 126, and newer ones 127.
+func TestStatusOfFileThatCannotRun(t *testing.T) {
+	script := "mkdir bin; echo echo found > bin/tool; PATH=bin:/bin:/usr/bin tool"
+	got, _ := runShell(t, "", os.Args[0], "-c", script)
+	if want := (result{status: 126}); got != want {
+		t.Errorf("small-shell -c %q = %+v, want %+v", script, got, want)
 	}
 }
 

@@ -136,6 +136,8 @@ following differences are intentional:
 *   If `PATH` is empty, the shell doesn't look for programs in the working directory.
 *   Commands that only a shell can provide and that aren't in the table, such as `read`
     and `umask`, are errors. Others, such as `kill` and `test`, run as programs.
+*   If the only file for a command in `PATH` can't be executed, the exit status is `126`,
+    as in `bash`. Newer versions of `dash` return `127`.
 *   If `cd` fails, its exit status is `1`, as in `bash`, and not `2`.
 *   A backslash at the very end of the input is ignored.
 *   A program that you start from a script on the standard input can read the lines
