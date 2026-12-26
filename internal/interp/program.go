@@ -68,7 +68,10 @@ func (s *Shell) startCall(call *call, group *processGroup) (*os.Process, error) 
 	var attributes *syscall.SysProcAttr
 	if group != nil {
 		attributes = &syscall.SysProcAttr{
-			Setpgid: true, Pgid: group.id, Foreground: group.isForeground, Ctty: int(group.terminal.Fd()),
+			Setpgid:    true,
+			Pgid:       group.id,
+			Foreground: group.isForeground,
+			Ctty:       int(group.terminal.Fd()),
 		}
 	}
 	if group != nil && group.isForeground {
